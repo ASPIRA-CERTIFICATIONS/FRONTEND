@@ -3249,3 +3249,7 @@ img[src*="/gallery/aspira-05"].mg-about__photo { object-position: 50% 85%; }
 .footer .socials a.soc--instagram svg { width: 19px; height: 19px; }
 .footer .socials a.soc--youtube svg { width: 20px; height: 20px; }
 .footer .socials a.soc--twitter svg { width: 16px; height: 16px; }
+
+/* v60: images inside blog articles (imported WordPress posts) */
+.md__fig { margin: 1.75rem 0; }
+.md__fig img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); }

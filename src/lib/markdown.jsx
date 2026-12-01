@@ -1,7 +1,7 @@
 /**
  * Tiny, safe Markdown renderer for blog/case-study content (no raw HTML is ever injected).
  * Supports: ## / ### headings, paragraphs, - or * bullet lists, 1. numbered lists,
- * **bold**, *italic*, [link text](https://…), > quotes.
+ * **bold**, *italic*, [link text](https://…), > quotes, and images on their own line: ![alt](/blog/photo.png)
  */
 import { Fragment } from 'react';
 
@@ -45,6 +45,7 @@ export function Markdown({ text = '' }) {
     const line = raw.trim();
     if (!line) { flushPara(); flushList(); continue; }
     let m;
+    if ((m = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/))) { flushPara(); flushList(); blocks.push({ t: 'img', alt: m[1], src: m[2] }); continue; }
     if ((m = line.match(/^(#{2,4})\s+(.*)$/))) { flushPara(); flushList(); blocks.push({ t: `h${Math.min(m[1].length + 0, 4)}`, v: m[2] }); continue; }
     if ((m = line.match(/^[-*]\s+(.*)$/))) { flushPara(); if (!list || list.t !== 'ul') { flushList(); list = { t: 'ul', items: [] }; } list.items.push(m[1]); continue; }
     if ((m = line.match(/^\d+[.)]\s+(.*)$/))) { flushPara(); if (!list || list.t !== 'ol') { flushList(); list = { t: 'ol', items: [] }; } list.items.push(m[1]); continue; }
@@ -60,6 +61,14 @@ export function Markdown({ text = '' }) {
         if (b.t === 'ul' || b.t === 'ol') {
           const L = b.t;
           return <L key={i}>{b.items.map((it, j) => <li key={j}>{inline(it, `${i}-${j}`)}</li>)}</L>;
+        }
+        if (b.t === 'img') {
+          if (!/^(https?:\/\/|\/)/i.test(b.src)) return null;
+          return (
+            <figure key={i} className="md__fig">
+              <img src={b.src} alt={b.alt} loading="lazy" decoding="async" onError={(e) => { e.currentTarget.closest('figure').style.display = 'none'; }} />
+            </figure>
+          );
         }
         if (b.t === 'quote') return <blockquote key={i}>{inline(b.v, i)}</blockquote>;
         if (b.t === 'h2') return <h2 key={i}>{inline(b.v, i)}</h2>;
