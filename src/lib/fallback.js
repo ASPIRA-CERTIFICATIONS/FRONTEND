@@ -152,7 +152,8 @@ export const FALLBACK_SETTINGS = {
     "facebook": "https://www.facebook.com/profile.php?id=61556084807360",
     "instagram": "https://www.instagram.com/aspiracertifications/",
     "linkedin": "https://www.linkedin.com/in/aspira-certifications",
-    "twitter": "https://twitter.com/AspiraCert20348"
+    "twitter": "https://twitter.com/AspiraCert20348",
+    "youtube": "https://www.youtube.com/@aspiracertifications"
   },
   "logo": "/brand/aspira-logo.png",
   "footerText": "Aspiring to improve the quality of lives.",
