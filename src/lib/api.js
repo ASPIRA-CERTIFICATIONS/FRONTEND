@@ -1,3 +1,4 @@
+import { blogImage } from './blogImages';
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const TOKEN_KEY = 'aspira_admin_token';
 
@@ -17,7 +18,8 @@ export const setToken = (t) => {
 };
 
 /** Resolve an uploaded file path (/uploads/x.jpg) to a full URL */
-export const fileUrl = (p) => (!p ? '' : /^(https?:|data:|blob:)/.test(p) ? p : p.startsWith('/uploads') ? `${BASE}${p}` : p);
+// blog images imported from the old site load from there until they are downloaded (npm run blog-images)
+export const fileUrl = (p) => (!p ? '' : /^(https?:|data:|blob:)/.test(p) ? p : p.startsWith('/uploads') ? `${BASE}${p}` : blogImage(p));
 
 export async function api(path, { method = 'GET', body, auth = false, raw = false, signal } = {}) {
   const headers = {};

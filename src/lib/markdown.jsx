@@ -1,3 +1,4 @@
+import { fileUrl } from './api';
 /**
  * Tiny, safe Markdown renderer for blog/case-study content (no raw HTML is ever injected).
  * Supports: ## / ### headings, paragraphs, - or * bullet lists, 1. numbered lists,
@@ -66,7 +67,7 @@ export function Markdown({ text = '' }) {
           if (!/^(https?:\/\/|\/)/i.test(b.src)) return null;
           return (
             <figure key={i} className="md__fig">
-              <img src={b.src} alt={b.alt} loading="lazy" decoding="async" onError={(e) => { e.currentTarget.closest('figure').style.display = 'none'; }} />
+              <img src={fileUrl(b.src)} alt={b.alt} loading="lazy" decoding="async" onError={(e) => { e.currentTarget.closest('figure').style.display = 'none'; }} />
             </figure>
           );
         }

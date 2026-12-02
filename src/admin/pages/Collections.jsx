@@ -258,15 +258,16 @@ export const Posts = () => (
     singular="Article"
     viewPath={(p) => `/blog/${p.slug}`}
     intro="Educational articles about green audits, hygiene rating, accreditation and safety. Published articles appear on /blog and in sitemap.xml."
-    blank={{ title: '', slug: '', category: 'Green Audits', excerpt: '', content: '', coverImage: '', author: 'Aspira Certifications Team', serviceSlug: '', publishedAt: null, status: 'draft', seo: { title: '', description: '' } }}
+    blank={{ title: '', slug: '', category: 'Green Audits', subtitle: '', excerpt: '', content: '', coverImage: '', author: 'Aspira Certifications Team', serviceSlug: '', publishedAt: null, status: 'draft', seo: { title: '', description: '' } }}
     fields={[
       { key: 'title', label: 'Title *', required: true, full: true },
       { key: 'slug', label: 'URL slug', hint: 'Leave empty to create from the title – /blog/your-slug' },
-      { key: 'category', label: 'Category', type: 'select', options: ['Green Audits', 'Hygiene Rating', 'Food Safety', 'Accreditation', 'Safety', 'Energy & Water', 'Company News'] },
+      { key: 'category', label: 'Category', type: 'select', options: ['Green Audits', 'Hygiene Rating', 'Safety Audits', 'ESG & Sustainability', 'Food Safety', 'Accreditation', 'Energy & Water', 'Company News'] },
       { key: 'author', label: 'Author' },
       { key: 'publishedAt', label: 'Publish date', type: 'date' },
       { key: 'serviceSlug', label: 'Related service (adds an enquiry button)', type: 'select', options: SERVICE_OPTS },
       { key: 'status', label: 'Status', type: 'select', options: ['draft', 'published'] },
+      { key: 'subtitle', label: 'Subtitle (shown under the title on the article page)', full: true },
       { key: 'excerpt', label: 'Summary (shown on cards and as meta description fallback)', type: 'area', rows: 2, full: true },
       { key: 'content', label: 'Article content', type: 'area', rows: 16, full: true, hint: 'Formatting: ## Heading, ### Sub-heading, - bullet, 1. numbered, **bold**, *italic*, [link text](https://…). Leave a blank line between paragraphs.' },
       { key: 'coverImage', label: 'Featured image', type: 'image' },

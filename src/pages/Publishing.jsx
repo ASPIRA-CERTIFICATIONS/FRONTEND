@@ -111,7 +111,7 @@ export function BlogPost() {
   return (
     <>
       <Seo title={p.seo?.title || p.title} description={p.seo?.description || p.excerpt} image={p.coverImage} type="article" jsonLd={ld} />
-      <PageHero crumbs={[{ label: 'Blog', to: '/blog' }, { label: p.category }]} eyebrow={p.category} title={p.title} intro={p.excerpt} image={p.coverImage} />
+      <PageHero crumbs={[{ label: 'Blog', to: '/blog' }, { label: p.category }]} eyebrow={p.category} title={p.title} intro={p.subtitle || p.excerpt} image={p.coverImage} />
       <section className="section">
         <div className="container detail">
           <article className="article">
