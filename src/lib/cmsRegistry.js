@@ -88,6 +88,11 @@ export const CMS_PAGES = [
       head('gallery', 'Gallery preview', 'Gallery', 'From our audits', 'Real photos from our on-site inspection audits.', { fields: ['buttons'], defaults: { buttons: [{ label: 'View full gallery', href: '/gallery' }] } }),
       head('process', 'How it works', 'How it works', 'From enquiry to report', 'A clear, documented process for every audit and inspection.', { fields: ['items'], itemFields: ['title', 'text'], itemLabel: 'Step', defaults: ({ settings = {} }) => ({ items: (settings.process || []).slice(0, 6).map((p) => ({ title: p.title, text: p.description })) }) }),
       head('testimonials', 'Client testimonials', 'Client testimonials', 'What our clients say', 'Organisations we have audited share their experience of working with Aspira.', { fields: ['buttons'], defaults: { buttons: [{ label: 'Read all testimonials', href: '/testimonials' }] } }),
+      head('founder', 'Meet the Founder', 'Meet the founder', 'Karthiga S', 'I work to make the places where we live, learn and eat cleaner, greener and safer.', {
+        fields: ['image', 'imageAlt', 'buttons'],
+        defaults: { image: '/founder/karthiga-s.webp', imageAlt: 'Karthiga S, founder of Aspira Certifications', buttons: [{ label: 'Meet the Founder', href: 'https://karthiga.aspiracertifications.com' }] },
+        note: 'Shown after the client testimonials. The button opens the founder page (its own subdomain) – change the link here if the address is different.',
+      }),
       head('insights', 'Insights (latest articles)', 'Insights', 'Guides from our auditors', '', { note: 'Shown when blog posts are published.' }),
       head('faq', 'FAQ', 'FAQ', 'Frequently asked questions', '', { fields: ['items'], itemFields: ['title', 'text'], itemLabel: 'Question & answer', note: 'Leave the questions empty to show FAQs from the Green, Hygiene and Safety service pages.' }),
       cta('Planning an audit or inspection?', "Tell us about your organisation and we'll confirm the scope, standards and timeline."),

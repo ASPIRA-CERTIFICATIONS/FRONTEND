@@ -20,7 +20,6 @@ import { TESTIMONIAL_LETTERS } from '../lib/testimonialLetters';
 import LetterImg from '../components/LetterImg';
 import { usePageCtx, rich, Paras } from '../lib/cms';
 import { CmsSlot } from '../components/Cms';
-import { SocialLinks } from '../components/SocialLinks';
 
 const ABOUT_PHOTO = photo('05');
 const HOME_PHOTOS = ['01', '02', '07', '06', '04'].map(photo);
@@ -228,7 +227,6 @@ export default function Home() {
           {(banner.buttons || []).filter((b) => b.label && b.href).slice(0, 1).map((b) => (
             <a key={b.href} href={b.href} {...(/^https?:/.test(b.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="pbanner__link">{b.label} <ArrowUpRight size={14} /></a>
           ))}
-          <SocialLinks className="pbanner__soc" />
         </div>
       </div>}
 
@@ -436,6 +434,30 @@ export default function Home() {
       </section>}
       {H('testimonials') && <Testimonials />}
       <CmsSlot pg={pg} after="testimonials" />
+
+      {/* ---------- MEET THE FOUNDER: links to the founder's own page (subdomain) ---------- */}
+      {H('founder') && (() => {
+        const fd = pg.s('founder');
+        const btn = (fd.buttons || []).find((b) => b?.label && b?.href);
+        return (
+          <section className="mg-sec founder-sec">
+            <div className="mg-wrap">
+              <Reveal className="founder">
+                {fd.image && <img className="founder__img" src={fileUrl(fd.image)} alt={fd.imageAlt || ''} width="160" height="200" loading="lazy" decoding="async" />}
+                <div className="founder__body">
+                  {fd.eyebrow && <span className="mg-kicker">{fd.eyebrow}</span>}
+                  <h2>{rich(fd.heading)}</h2>
+                  {fd.intro && <p>{rich(fd.intro)}</p>}
+                </div>
+                {btn && (/^https?:/.test(btn.href)
+                  ? <a href={btn.href} target="_blank" rel="noopener" className="btn btn--green founder__btn">{btn.label} <ArrowUpRight size={16} /></a>
+                  : <Link to={btn.href} className="btn btn--green founder__btn">{btn.label} <ArrowRight size={16} /></Link>)}
+              </Reveal>
+            </div>
+          </section>
+        );
+      })()}
+      <CmsSlot pg={pg} after="founder" />
 
       {/* ---------- INSIGHTS ---------- */}
       {H('insights') && posts.length > 0 && (

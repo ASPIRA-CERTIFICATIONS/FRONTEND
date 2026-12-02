@@ -149,10 +149,10 @@ export const FALLBACK_SETTINGS = {
     "complaintsCcEmail": "karthiga.aspira@gmail.com"
   },
   "social": {
-    "facebook": "https://www.facebook.com/profile.php?id=61556084807360",
+    "facebook": "https://www.facebook.com/p/Aspira-Certifications-61581005900023/",
     "instagram": "https://www.instagram.com/aspiracertifications.official/",
-    "linkedin": "https://www.linkedin.com/in/aspira-certifications",
-    "twitter": "https://twitter.com/AspiraCert20348",
+    "linkedin": "https://www.linkedin.com/company/aspira-certifications/",
+    "twitter": "",
     "youtube": "https://www.youtube.com/@aspiracertifications"
   },
   "logo": "/brand/aspira-logo.png",

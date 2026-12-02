@@ -8,7 +8,7 @@ import { waLink, waMessageFor } from '../lib/whatsapp';
 import { BADGE_SRC, BrandLogo, NABCB_VERIFY_URL } from './ui';
 import ChatWidget, { ChatLauncher } from './ChatWidget';
 
-import { SOCIAL_NAMES, SOCIAL_ORDER, SocialIcon } from './SocialLinks';
+import { SOCIAL_NAMES, SOCIAL_ORDER, SocialIcon, SocialLinks } from './SocialLinks';
 
 const tel = (p) => `tel:${String(p).replace(/[^+\d]/g, '')}`;
 
@@ -161,6 +161,7 @@ function Header() {
             <Link to="/contact?intent=quote#enquiry" className="btn btn--green">Request an audit quote <ArrowRight size={16} /></Link>
             {settings.contact?.whatsapp && <a href={waLink(settings.contact.whatsapp)} className="btn btn--wa" target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> WhatsApp us</a>}
             {c.phones?.[0] && <a href={tel(c.phones[0])} className="btn btn--ghost"><Phone size={16} /> {c.phones[0]}</a>}
+            <SocialLinks className="drawer__soc" />
           </div>
         </div>
       </div>
@@ -255,6 +256,8 @@ function FloatingActions() {
   return (
     <>
       <ChatWidget open={chat} setOpen={setChat} />
+      {/* social media: floating strip on the left edge of every page (desktop) */}
+      <SocialLinks className="social-rail" />
       <div className={`fab ${chat ? 'fab--chat-open' : ''}`}>
         {wa && !chat && (
           <a className="fab__wa fab__wa--round" href={waLink(wa, waMessageFor(pathname, services))} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" data-testid="wa-fab">

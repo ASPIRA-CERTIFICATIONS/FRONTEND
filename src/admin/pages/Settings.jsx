@@ -98,7 +98,7 @@ export default function SettingsPage() {
         )}
         {tab === 'Social' && (
           <div className="fgrid">
-            {['facebook', 'instagram', 'linkedin', 'twitter', 'youtube'].map((k) => (
+            {['facebook', 'instagram', 'linkedin', 'youtube'].map((k) => (
               <Text key={k} label={k[0].toUpperCase() + k.slice(1)} value={s.social?.[k]} onChange={setIn('social', k)} placeholder="https://…" />
             ))}
           </div>

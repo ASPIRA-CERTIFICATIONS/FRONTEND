@@ -1,8 +1,9 @@
-/** Social media icons (brand colours) – used in the footer and the home page top banner. */
+/** Social media icons (brand colours) – used in the footer, the floating side strip and the mobile menu. */
 import { useSite } from '../context/SiteContext';
 
 export const SOCIAL_NAMES = { facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', twitter: 'X (Twitter)', youtube: 'YouTube' };
-export const SOCIAL_ORDER = ['facebook', 'instagram', 'linkedin', 'twitter', 'youtube'];
+// X (Twitter) is no longer shown (client request, Dec 2026)
+export const SOCIAL_ORDER = ['facebook', 'instagram', 'linkedin', 'youtube'];
 export function SocialIcon({ name }) {
   if (name === 'instagram') {
     return (
