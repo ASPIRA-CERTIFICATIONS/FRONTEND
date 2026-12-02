@@ -89,6 +89,8 @@ export default function ServiceDetail() {
   const childByTitle = Object.fromEntries((s.children || []).map((ch) => [ch.title.toLowerCase().replace(/s$/, ''), ch]));
   const gallery = (s.gallery || []).filter(Boolean);
   const overviewImg = isGreen ? null : gallery[0] || s.image;
+  // scope photo: a gallery image not already shown in the hero or overview (doc: "the image is repeated")
+  const scopeImg = gallery.find((g) => g !== s.image && g !== overviewImg) || null;
   const ld = [
     serviceSchema(s),
     breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, ...(parent ? [{ name: parent.title, path: `/services/${parent.slug}` }] : []), { name: s.title, path: `/services/${s.slug}` }]),
@@ -231,13 +233,13 @@ export default function ServiceDetail() {
               <span className="eyebrow">Scope of audit</span>
               <h2>{cp.scopeTitle || 'What we assess'}</h2>
               <p className="muted-p">{cp.scopeIntro || `Every engagement is scoped to your site. A typical ${s.title.toLowerCase().replace(/s$/, '')} covers:`}</p>
-              {(isGreen || isEnergy || s.image) && (
+              {(isGreen || isEnergy || scopeImg) && (
                 <figure className="svc-scope-photo">
                   {isGreen
                     ? <img src={photo('03').image} width={photo('03').width} height={photo('03').height} alt="Aspira auditor taking an on-site environmental measurement" loading="lazy" decoding="async" />
                     : isEnergy
                     ? <img src={photo('13').image} width={photo('13').width} height={photo('13').height} alt="Aspira auditors reviewing rooftop solar panels during an energy audit" loading="lazy" decoding="async" />
-                    : <img src={imgSize(s.image, 900)} alt="" loading="lazy" width="900" height="675" />}
+                    : <img src={imgSize(scopeImg, 900)} alt="" loading="lazy" width="900" height="675" />}
                   {isGreen && <figcaption>{cp.scopeBadge || <><b>{s.scope.length}</b> areas assessed on site</>}</figcaption>}
                 </figure>
               )}

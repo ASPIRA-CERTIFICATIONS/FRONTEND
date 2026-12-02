@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Eye, Target, MapPin, Phone, Mail, Clock, Search, ExternalLink, FileText, AlertCircle, CheckCircle2, ArrowRight, ShieldCheck, Scale, UtensilsCrossed, Leaf, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
@@ -236,8 +236,7 @@ export function Accreditations() {
           {certs.length > 1 && <button type="button" className="acc2-lb__nav acc2-lb__nav--r" aria-label="Next page" onClick={(e) => { e.stopPropagation(); setOpen((i) => (i + 1) % certs.length); }}><ChevronRight size={26} /></button>}
         </div>
       )}
-      <CtaBand title="Planning an audit or inspection?" text="Speak to our team about scope, timelines and fees. We respond to every enquiry." />
-      <CmsSlot pg={pg} after="cta" />
+      {/* client doc: closing CTA band removed from this page ("Remove This") */}
     </>
   );
 }
@@ -421,52 +420,83 @@ export function CertificateStatus() {
 }
 
 /* ============================ COMPLAINTS & APPEALS ============================ */
+/** Paragraphs with email addresses turned into mailto links (complaints page text). */
+function MailParas({ text, className = '' }) {
+  if (!text) return null;
+  return String(text).split(/\n{2,}/).map((p) => p.trim()).filter(Boolean).map((p, i) => (
+    <p key={i} className={className}>
+      {p.split(/([\w.+-]+@[\w-]+\.[\w.]+[a-z])/i).map((part, j) => (/^[\w.+-]+@[\w-]+\.[\w.]+$/i.test(part)
+        ? <a key={j} href={`mailto:${part}`}>{part}</a>
+        : <Fragment key={j}>{rich(part)}</Fragment>))}
+    </p>
+  ));
+}
+
 export function Complaints() {
-  const { settings } = useSite();
-  const c = settings.contact || {};
   const pg = usePageCtx();
   const H = (k) => !pg || !pg.hidden(k);
   const S = (k) => (pg ? pg.s(k) : {});
   const pr = S('procedure');
   const ap = S('appeals');
   const fm = S('form');
+  const steps = (pr.items || []).filter((x) => x.title || x.text);
+  // older saved versions of this section were a list of points
+  const apText = ap.body || (ap.items || []).map((x) => x.title).filter(Boolean).join('\n\n');
   return (
     <>
       <Seo title="Complaints & Appeals" description="How to raise a complaint or appeal with Aspira Certifications, including the hygiene rating appeal process via QCI and FSSAI." />
       <PageIntro eyebrow="Impartiality" title={<>Complaints &amp; <em className="accent">appeals</em></>} lead="Every complaint and appeal is acknowledged, recorded and handled impartially under our documented procedure." crumbs={[{ label: 'Complaints & Appeals' }]} />
-      <section className="section section--first">
-        <div className="container split split--top">
-          {H('procedure') && (
-            <div>
-              <Reveal>{pr.eyebrow && <span className="eyebrow">{pr.eyebrow}</span>}<h2>{rich(pr.heading)}</h2></Reveal>
-              <ol className="steps-ol">
-                {(pr.items || []).filter((x) => x.title).map((x, k) => (
-                  <li key={k}><div><strong>{x.title}</strong>
-                    {k === 0 && !pg?.saved?.('procedure')
-                      ? <p>Email {c.complaintsEmail ? <a href={`mailto:${c.complaintsEmail}`}>{c.complaintsEmail}</a> : 'us'}{c.complaintsCcEmail && <> with a copy to <a href={`mailto:${c.complaintsCcEmail}`}>{c.complaintsCcEmail}</a></>}. Verbal complaints made in person or by phone are documented within 24 hours.</p>
-                      : <Paras text={x.text} />}
-                  </div></li>
-                ))}
-              </ol>
-            </div>
-          )}
-          <div>
-            {H('appeals') && (
-              <>
-                <Reveal>{ap.eyebrow && <span className="eyebrow">{ap.eyebrow}</span>}<h2>{rich(ap.heading)}</h2></Reveal>
-                <CheckList one items={(ap.items || []).map((x) => x.title).filter(Boolean)} />
-              </>
-            )}
-            {H('form') && (
-              <div style={{ marginTop: H('appeals') ? '2rem' : 0 }}>
-                <EnquiryFormDefault type="complaint" title={plain(fm.heading)} subtitle={fm.intro} compact messageLabel="Details of your complaint or appeal" />
-              </div>
-            )}
+
+      {/* 1. Procedure */}
+      {H('procedure') && (
+        <section className="section section--first cmp-sec">
+          <div className="container cmp-wrap">
+            <Reveal>
+              {pr.eyebrow && <span className="eyebrow">{pr.eyebrow}</span>}
+              <h2>{rich(pr.heading)}</h2>
+              <MailParas text={pr.intro} className="cmp-lead" />
+            </Reveal>
+            <ol className="cmp-steps">
+              {steps.map((x, k) => (
+                <Reveal as="li" key={k} delay={k * 0.04} className="cmp-step">
+                  <span className="cmp-step__n">{String(k + 1).padStart(2, '0')}</span>
+                  <div>{x.title && <h3>{x.title}</h3>}<MailParas text={x.text} /></div>
+                </Reveal>
+              ))}
+            </ol>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
       <CmsSlot pg={pg} after="procedure" />
+
+      {/* 2. Hygiene rating appeals – below the procedure */}
+      {H('appeals') && apText && (
+        <section className="section section--white cmp-sec">
+          <div className="container cmp-wrap">
+            <Reveal className="cmp-appeal">
+              {ap.eyebrow && <span className="eyebrow">{ap.eyebrow}</span>}
+              <h2>{rich(ap.heading)}</h2>
+              <MailParas text={apText} />
+              <div className="cmp-path" aria-label="Appeal escalation path">
+                <span>Aspira Certifications</span><ArrowRight size={16} /><span>Quality Council of India (QCI)</span><ArrowRight size={16} /><span>FSSAI</span>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      )}
       <CmsSlot pg={pg} after="appeals" />
+
+      {/* 3. Contact + form */}
+      {H('form') && (
+        <section className="section cmp-sec">
+          <div className="container cmp-wrap">
+            <Reveal className="cmp-contact">
+              <MailParas text={fm.intro} className="cmp-lead" />
+            </Reveal>
+            <EnquiryFormDefault type="complaint" title={plain(fm.heading)} subtitle="This creates a recorded submission with a reference number." compact messageLabel="Details of your complaint or appeal" />
+          </div>
+        </section>
+      )}
       <CmsSlot pg={pg} after="form" />
     </>
   );

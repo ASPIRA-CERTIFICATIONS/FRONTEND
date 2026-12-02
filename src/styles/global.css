@@ -3253,3 +3253,28 @@ img[src*="/gallery/aspira-05"].mg-about__photo { object-position: 50% 85%; }
 /* v60: images inside blog articles (imported WordPress posts) */
 .md__fig { margin: 1.75rem 0; }
 .md__fig img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); }
+
+/* v61: complaints & appeals – stacked sections (procedure, hygiene rating appeals, contact + form) */
+.cmp-wrap { max-width: 920px; }
+.cmp-sec h2 { margin-bottom: .75rem; }
+.cmp-lead { font-size: 1.05rem; line-height: 1.75; color: var(--text); }
+.cmp-sec p a { color: var(--blue, #1f3fc4); font-weight: 600; word-break: break-word; }
+.cmp-steps { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1rem; }
+.cmp-step { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.25rem 1.5rem; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.cmp-step__n { font-weight: 800; font-size: 1.1rem; color: var(--green); line-height: 1.6; }
+.cmp-step h3 { font-size: 1.1rem; margin: 0 0 .4rem; }
+.cmp-step p { margin: 0; line-height: 1.7; color: var(--muted); }
+.cmp-appeal p { line-height: 1.75; }
+.cmp-path { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.5rem; }
+.cmp-path span { padding: .5rem .9rem; border-radius: 999px; background: var(--green-soft, #e3f4e8); color: var(--ink); font-weight: 600; font-size: .92rem; }
+.cmp-path svg { color: var(--green); flex: none; }
+.cmp-contact { margin-bottom: 1.75rem; }
+@media (max-width: 640px) { .cmp-step { grid-template-columns: 1fr; gap: .25rem; padding: 1.1rem; } }
+
+/* v61: social icons in the home page top banner (NABCB strip) */
+.pbanner__soc { display: flex; align-items: center; gap: .4rem; margin-left: .5rem; padding-left: 1rem; border-left: 1px solid rgba(255,255,255,.25); flex: none; }
+.pbanner__soc a.soc { display: inline-flex !important; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; line-height: 0; border-radius: 50%; box-shadow: 0 2px 8px -4px rgba(0,0,0,.5); }
+.pbanner__soc a.soc svg { display: block; width: 14px; height: 14px; }
+.pbanner__soc a.soc--youtube svg { width: 16px; height: 16px; }
+.pbanner__soc a.soc--twitter svg { width: 13px; height: 13px; }
+@media (max-width: 1180px) { .pbanner__soc { order: 4; margin-left: 0; padding-left: 0; border-left: 0; } }

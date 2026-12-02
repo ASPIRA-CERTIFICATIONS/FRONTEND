@@ -150,7 +150,7 @@ export const FALLBACK_SETTINGS = {
   },
   "social": {
     "facebook": "https://www.facebook.com/profile.php?id=61556084807360",
-    "instagram": "https://www.instagram.com/aspiracertifications/",
+    "instagram": "https://www.instagram.com/aspiracertifications.official/",
     "linkedin": "https://www.linkedin.com/in/aspira-certifications",
     "twitter": "https://twitter.com/AspiraCert20348",
     "youtube": "https://www.youtube.com/@aspiracertifications"

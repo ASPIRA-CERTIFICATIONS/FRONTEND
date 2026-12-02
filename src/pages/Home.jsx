@@ -20,6 +20,7 @@ import { TESTIMONIAL_LETTERS } from '../lib/testimonialLetters';
 import LetterImg from '../components/LetterImg';
 import { usePageCtx, rich, Paras } from '../lib/cms';
 import { CmsSlot } from '../components/Cms';
+import { SocialLinks } from '../components/SocialLinks';
 
 const ABOUT_PHOTO = photo('05');
 const HOME_PHOTOS = ['01', '02', '07', '06', '04'].map(photo);
@@ -227,6 +228,7 @@ export default function Home() {
           {(banner.buttons || []).filter((b) => b.label && b.href).slice(0, 1).map((b) => (
             <a key={b.href} href={b.href} {...(/^https?:/.test(b.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="pbanner__link">{b.label} <ArrowUpRight size={14} /></a>
           ))}
+          <SocialLinks className="pbanner__soc" />
         </div>
       </div>}
 
