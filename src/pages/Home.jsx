@@ -435,23 +435,27 @@ export default function Home() {
       {H('testimonials') && <Testimonials />}
       <CmsSlot pg={pg} after="testimonials" />
 
-      {/* ---------- MEET THE FOUNDER: links to the founder's own page (subdomain) ---------- */}
+      {/* ---------- FROM OUR FOUNDER: quote + link to the founder's own page ---------- */}
       {H('founder') && (() => {
         const fd = pg.s('founder');
         const btn = (fd.buttons || []).find((b) => b?.label && b?.href);
+        const [fname, ...frole] = String(fd.intro || '').split('\n').map((x) => x.trim()).filter(Boolean);
         return (
-          <section className="mg-sec founder-sec">
-            <div className="mg-wrap">
-              <Reveal className="founder">
-                {fd.image && <img className="founder__img" src={fileUrl(fd.image)} alt={fd.imageAlt || ''} width="160" height="200" loading="lazy" decoding="async" />}
-                <div className="founder__body">
-                  {fd.eyebrow && <span className="mg-kicker">{fd.eyebrow}</span>}
-                  <h2>{rich(fd.heading)}</h2>
-                  {fd.intro && <p>{rich(fd.intro)}</p>}
-                </div>
+          <section className="fq-sec" aria-label="From our founder">
+            <div className="fq">
+              {fd.image && (
+                <Reveal className="fq__photo">
+                  <img src={fileUrl(fd.image)} alt={fd.imageAlt || ''} width="800" height="1000" loading="lazy" decoding="async" />
+                </Reveal>
+              )}
+              <Reveal className="fq__body" delay={0.08}>
+                {fd.eyebrow && <span className="fq__eyebrow">{fd.eyebrow}</span>}
+                <blockquote className="fq__quote">{rich(fd.heading)}</blockquote>
+                {fname && <p className="fq__name">{fname}</p>}
+                {frole.length > 0 && <p className="fq__role">{frole.join(' · ')}</p>}
                 {btn && (/^https?:/.test(btn.href)
-                  ? <a href={btn.href} target="_blank" rel="noopener" className="btn btn--green founder__btn">{btn.label} <ArrowUpRight size={16} /></a>
-                  : <Link to={btn.href} className="btn btn--green founder__btn">{btn.label} <ArrowRight size={16} /></Link>)}
+                  ? <a href={btn.href} target="_blank" rel="noopener" className="fq__link">{btn.label} <span aria-hidden="true">→</span></a>
+                  : <Link to={btn.href} className="fq__link">{btn.label} <span aria-hidden="true">→</span></Link>)}
               </Reveal>
             </div>
           </section>
