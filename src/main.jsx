@@ -16,6 +16,10 @@ window.addEventListener('vite:preloadError', (e) => {
 });
 window.addEventListener('load', () => setTimeout(() => sessionStorage.removeItem('aspira-reloaded'), 10000));
 
+// Pre-rendered article pages (scripts/prerender.mjs) carry their own canonical link and structured data for
+// crawlers that don't run JavaScript. The app sets these itself, so drop the build-time copies to avoid duplicates.
+document.querySelectorAll('[data-pre]').forEach((el) => el.remove());
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <HelmetProvider>

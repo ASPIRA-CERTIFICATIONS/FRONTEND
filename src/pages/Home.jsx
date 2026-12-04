@@ -199,7 +199,7 @@ export default function Home() {
   const sectorList = (sec.items || []).filter((x) => x.title).map((x, k) => ({ I: (SECTORS.find((z) => z.t === x.title) || SECTORS[k % SECTORS.length]).I, t: x.title }));
   const factIcons = [ClipboardCheck, Building2, Scale, ShieldCheck];
   const postsRes = useFetch('/posts?limit=3');
-  const posts = postsRes.data || (isApiDown(postsRes.error) ? FALLBACK_POSTS.slice(0, 3) : []);
+  const posts = postsRes.data || (isApiDown(postsRes.error) ? FALLBACK_POSTS.filter((x) => x.section !== 'insights').slice(0, 3) : []);
   const customFaqs = (fq.items || []).filter((x) => x.title && x.text).map((x) => ({ question: x.title, answer: x.text }));
   const faqs = customFaqs.length ? customFaqs : [
     ...(bySlug['green-audits']?.faqs || []).slice(0, 2),

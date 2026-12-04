@@ -1,63 +1,30 @@
 import { fileUrl } from './api';
+import { parseBlocks, inlineTokens } from './mdParse';
 /**
- * Tiny, safe Markdown renderer for blog/case-study content (no raw HTML is ever injected).
- * Supports: ## / ### headings, paragraphs, - or * bullet lists, 1. numbered lists,
- * **bold**, *italic*, [link text](https://…), > quotes, and images on their own line: ![alt](/blog/photo.png)
+ * Safe Markdown renderer for blog, insights and case-study content (no raw HTML is ever injected).
+ * Parsing lives in ./mdParse.js so the build-time pre-renderer produces exactly the same text.
+ * Supports: ## / ### headings, paragraphs, - / 1. lists, **bold**, *italic*, [links](url),
+ * > quotes (a quote starting with **Label:** becomes a callout box), | tables |, images ![alt](/x.png).
  */
 import { Fragment } from 'react';
 
-function inline(text, keyBase = '') {
-  const out = [];
-  const re = /(\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)\s]+)\))/g;
-  let last = 0;
-  let m;
-  let i = 0;
-  while ((m = re.exec(text))) {
-    if (m.index > last) out.push(text.slice(last, m.index));
-    const k = `${keyBase}-${i++}`;
-    if (m[2]) out.push(<strong key={k}>{m[2]}</strong>);
-    else if (m[3]) out.push(<em key={k}>{m[3]}</em>);
-    else if (m[4]) {
-      const href = m[5];
-      const safe = /^(https?:\/\/|\/|mailto:|tel:|#)/i.test(href) ? href : '#';
-      const ext = /^https?:/i.test(safe);
-      out.push(<a key={k} href={safe} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{m[4]}</a>);
+export function inline(text, keyBase = '') {
+  return inlineTokens(text).map((x, i) => {
+    const k = `${keyBase}-${i}`;
+    if (x.t === 'strong') return <strong key={k}>{x.v}</strong>;
+    if (x.t === 'em') return <em key={k}>{x.v}</em>;
+    if (x.t === 'a') {
+      const ext = /^https?:/i.test(x.href);
+      return <a key={k} href={x.href} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{x.v}</a>;
     }
-    last = re.lastIndex;
-  }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
+    return <Fragment key={k}>{x.v}</Fragment>;
+  });
 }
 
-export function Markdown({ text = '' }) {
-  const blocks = [];
-  const lines = String(text).replace(/\r/g, '').split('\n');
-  let para = [];
-  let list = null;
-  const flushPara = () => {
-    if (para.length) blocks.push({ t: 'p', v: para.join(' ') });
-    para = [];
-  };
-  const flushList = () => {
-    if (list) blocks.push(list);
-    list = null;
-  };
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) { flushPara(); flushList(); continue; }
-    let m;
-    if ((m = line.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/))) { flushPara(); flushList(); blocks.push({ t: 'img', alt: m[1], src: m[2] }); continue; }
-    if ((m = line.match(/^(#{2,4})\s+(.*)$/))) { flushPara(); flushList(); blocks.push({ t: `h${Math.min(m[1].length + 0, 4)}`, v: m[2] }); continue; }
-    if ((m = line.match(/^[-*]\s+(.*)$/))) { flushPara(); if (!list || list.t !== 'ul') { flushList(); list = { t: 'ul', items: [] }; } list.items.push(m[1]); continue; }
-    if ((m = line.match(/^\d+[.)]\s+(.*)$/))) { flushPara(); if (!list || list.t !== 'ol') { flushList(); list = { t: 'ol', items: [] }; } list.items.push(m[1]); continue; }
-    if ((m = line.match(/^>\s?(.*)$/))) { flushPara(); flushList(); blocks.push({ t: 'quote', v: m[1] }); continue; }
-    flushList();
-    para.push(line);
-  }
-  flushPara();
-  flushList();
+/** Render already-parsed blocks (used by the insights article page to split at the reading gate). */
+export function MdBlocks({ blocks = [], className = '' }) {
   return (
-    <div className="md">
+    <div className={`md ${className}`.trim()}>
       {blocks.map((b, i) => {
         if (b.t === 'ul' || b.t === 'ol') {
           const L = b.t;
@@ -71,13 +38,29 @@ export function Markdown({ text = '' }) {
             </figure>
           );
         }
+        if (b.t === 'table') {
+          return (
+            <div key={i} className="md__table" role="region" aria-label="Table" tabIndex={0}>
+              <table>
+                <thead><tr>{b.head.map((c, j) => <th key={j} scope="col">{inline(c, `${i}h${j}`)}</th>)}</tr></thead>
+                <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => (k === 0 ? <th key={k} scope="row">{inline(c, `${i}-${j}-${k}`)}</th> : <td key={k}>{inline(c, `${i}-${j}-${k}`)}</td>))}</tr>)}</tbody>
+              </table>
+            </div>
+          );
+        }
+        if (b.t === 'callout') return <aside key={i} className="md__callout"><strong className="md__callout-label">{b.label}</strong> {inline(b.v, i)}</aside>;
         if (b.t === 'quote') return <blockquote key={i}>{inline(b.v, i)}</blockquote>;
-        if (b.t === 'h2') return <h2 key={i}>{inline(b.v, i)}</h2>;
-        if (b.t === 'h3') return <h3 key={i}>{inline(b.v, i)}</h3>;
-        if (b.t === 'h4') return <h4 key={i}>{inline(b.v, i)}</h4>;
+        if (b.t === 'gate') return null;
+        if (b.t === 'h2') return <h2 key={i} id={b.id}>{inline(b.v, i)}</h2>;
+        if (b.t === 'h3') return <h3 key={i} id={b.id}>{inline(b.v, i)}</h3>;
+        if (b.t === 'h4') return <h4 key={i} id={b.id}>{inline(b.v, i)}</h4>;
         return <p key={i}>{inline(b.v, i)}</p>;
       })}
     </div>
   );
+}
+
+export function Markdown({ text = '' }) {
+  return <MdBlocks blocks={parseBlocks(text)} />;
 }
 export default Fragment;

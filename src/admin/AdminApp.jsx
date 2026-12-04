@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation, Link } from 'react-router-dom';
-import { LayoutDashboard, Inbox, Layers, MessageSquareQuote, Building, Award, FileBadge, Image, Settings, LogOut, Menu, ExternalLink, MessagesSquare, Newspaper, Briefcase, FileDown, UserRound, Images, ScrollText, PanelsTopLeft } from 'lucide-react';
+import { LayoutDashboard, Inbox, Layers, MessageSquareQuote, Building, Award, FileBadge, Image, Settings, LogOut, Menu, ExternalLink, MessagesSquare, Newspaper, BookOpen, Briefcase, FileDown, UserRound, Images, ScrollText, PanelsTopLeft } from 'lucide-react';
 import { api, getToken, setToken } from '../lib/api';
 import Seo from '../components/Seo';
 import { Loader, BrandLogo } from '../components/ui';
@@ -9,7 +9,7 @@ import { useNewEnquiries, NotificationBell } from './Notifications';
 import Dashboard from './pages/Dashboard';
 import Enquiries from './pages/Enquiries';
 import { ServicesList, ServiceEditor } from './pages/Services';
-import { Testimonials, Clients, AccreditationsAdmin, Certificates, Posts, CaseStudiesAdmin, ResourcesAdmin, GalleryAdmin, PoliciesAdmin } from './pages/Collections';
+import { Testimonials, Clients, AccreditationsAdmin, Certificates, Posts, InsightsAdmin, CaseStudiesAdmin, ResourcesAdmin, GalleryAdmin, PoliciesAdmin } from './pages/Collections';
 import CareersAdmin from './pages/Careers';
 import MediaLibrary from './pages/Media';
 import SettingsPage from './pages/Settings';
@@ -23,12 +23,12 @@ export const useAuth = () => useContext(AuthCtx);
 
 const NAV = [
   ['Leads', [['', 'Dashboard', LayoutDashboard, true], ['enquiries', 'All enquiries', Inbox], ['enquiries?channel=chat', 'Chat enquiries', MessagesSquare], ['careers', 'Careers', UserRound]]],
-  ['Content', [['pages', 'Pages (website content)', PanelsTopLeft], ['services', 'Services', Layers], ['posts', 'Blog', Newspaper], ['case-studies', 'Case studies', Briefcase], ['resources', 'Insights & guides', FileDown], ['testimonials', 'Testimonials', MessageSquareQuote], ['clients', 'Client logos', Building], ['gallery', 'Gallery', Images], ['policies', 'Policies', ScrollText]]],
+  ['Content', [['pages', 'Pages (website content)', PanelsTopLeft], ['services', 'Services', Layers], ['posts', 'Blog', Newspaper], ['insights', 'Insights articles', BookOpen], ['case-studies', 'Case studies', Briefcase], ['resources', 'Downloads (checklists)', FileDown], ['testimonials', 'Testimonials', MessageSquareQuote], ['clients', 'Client logos', Building], ['gallery', 'Gallery', Images], ['policies', 'Policies', ScrollText]]],
   ['Credentials', [['accreditations', 'Accreditation', Award], ['certificates', 'Issued certificates', FileBadge]]],
   ['Site', [['media', 'Media library', Image], ['settings', 'Site settings', Settings]]],
 ];
 
-const TITLES = { '': 'Dashboard', pages: 'Pages – website content', enquiries: 'Enquiries', posts: 'Blog', 'case-studies': 'Case studies', resources: 'Downloadable resources', services: 'Services', testimonials: 'Testimonials', clients: 'Client logos', accreditations: 'Accreditations', certificates: 'Certificates', media: 'Media library', careers: 'Careers', gallery: 'Gallery', policies: 'Policies', settings: 'Site settings', account: 'Account' };
+const TITLES = { '': 'Dashboard', pages: 'Pages – website content', enquiries: 'Enquiries', posts: 'Blog', insights: 'Insights articles', 'case-studies': 'Case studies', resources: 'Downloads (checklists)', services: 'Services', testimonials: 'Testimonials', clients: 'Client logos', accreditations: 'Accreditations', certificates: 'Certificates', media: 'Media library', careers: 'Careers', gallery: 'Gallery', policies: 'Policies', settings: 'Site settings', account: 'Account' };
 
 /** Active-state aware of the query string, so "All enquiries" and "Chat enquiries" don't both light up. */
 function SideLink({ to, end, icon: Ic, label, badge }) {
@@ -149,6 +149,7 @@ export default function AdminApp() {
                     <Route path="services/:id" element={<ServiceEditor />} />
                     <Route path="testimonials" element={<Testimonials />} />
                     <Route path="posts" element={<Posts />} />
+                    <Route path="insights" element={<InsightsAdmin />} />
                     <Route path="case-studies" element={<CaseStudiesAdmin />} />
                     <Route path="resources" element={<ResourcesAdmin />} />
                     <Route path="clients" element={<Clients />} />

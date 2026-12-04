@@ -10,6 +10,7 @@ import { PageHero, Reveal, Loader, SectionHead, NABCB_VERIFY_URL } from '../comp
 import { imgSize, CtaBand, ServiceAccreditation } from '../components/Sections';
 import EnquiryForm from '../components/EnquiryForm';
 import NotFound from './NotFound';
+import { InsightCard, useInsights } from './Insights';
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 const apiDown = isApiDown;
@@ -52,7 +53,7 @@ export function CaseCard({ c }) {
 /* ---------------- Blog list ---------------- */
 export function Blog() {
   const { data, loading, error } = useFetch('/posts');
-  const posts = data || (apiDown(error) ? FALLBACK_POSTS : []);
+  const posts = (data || (apiDown(error) ? FALLBACK_POSTS : [])).filter((x) => x.section !== 'insights');
   const [cat, setCat] = useState('All');
   // "Safety audits" tab is always offered (client doc); it collects every safety-related article
   const cats = useMemo(() => {
@@ -92,6 +93,7 @@ export function BlogPost() {
   const p = data || (apiDown(error) ? FALLBACK_POSTS.find((x) => x.slug === slug) : null);
   if (loading && !p) return <Loader />;
   if (!p) return <NotFound />;
+  if (p.section === 'insights') return <Navigate to={`/insights/${p.slug}`} replace />;
   const svc = services.find((s) => s.slug === p.serviceSlug);
   const ld = [
     {
@@ -300,12 +302,27 @@ export function Resources() {
   const cats = useMemo(() => ['All', ...new Set(items.map((r) => r.category).filter(Boolean))], [items]);
   const list = items.filter((r) => cat === 'All' || r.category === cat);
   const canGate = (r) => r._id && !String(r._id).startsWith('local-');
+  const { items: guides, loading: gLoading } = useInsights();
   return (
     <>
       <Seo title="Insights & Guides" description="Learning resources and technical guides on green audits, hygiene rating and safety audits from Aspira Certifications." jsonLd={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Insights & guides', path: '/resources' }])} />
-      <PageHero crumbs={[{ label: 'Insights & guides' }]} pageKey="resources" primary={{ href: '#downloads', label: 'Explore resources' }} eyebrow="Insights & guides" title={<>Learning resources <em className="accent">for audits</em></>} intro="Technical guides, checklists and reference material to help you prepare for green, hygiene and safety audits." />
+      <PageHero crumbs={[{ label: 'Insights & guides' }]} pageKey="resources" primary={{ href: guides.length ? '#guides' : '#downloads', label: 'Explore resources' }} eyebrow="Insights & guides" title={<>Learning resources <em className="accent">for audits</em></>} intro="Technical guides, checklists and reference material to help you prepare for green, hygiene and safety audits." />
+      {/* Guides: full HTML articles (readers give an email to read past the preview) */}
+      {(guides.length > 0 || gLoading) && (
+        <section className="section" id="guides">
+          <div className="container">
+            <div className="ins-list-head">
+              <span className="eyebrow">Guides</span>
+              <h2>In-depth guides for <em className="accent">institutions and businesses</em></h2>
+            </div>
+            {gLoading && !guides.length ? <Loader /> : <div className="ins-grid">{guides.map((g) => <InsightCard key={g.slug} p={g} />)}</div>}
+          </div>
+        </section>
+      )}
+      {(items.length > 0 || (!guides.length && !gLoading)) && (
       <section className="section">
         <div className="container">
+          {guides.length > 0 && <div className="ins-list-head"><span className="eyebrow">Downloads</span><h2>Checklists and <em className="accent">reference documents</em></h2></div>}
           {cats.length > 2 && (
             <div className="filter-tabs" role="group" aria-label="Filter by category">
               {cats.map((c) => <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>)}
@@ -341,6 +358,7 @@ export function Resources() {
           )}
         </div>
       </section>
+      )}
       {gate && <DownloadGate r={gate} onClose={() => setGate(null)} />}
       <CtaBand />
     </>

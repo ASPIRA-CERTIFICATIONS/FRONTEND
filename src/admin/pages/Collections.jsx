@@ -16,14 +16,14 @@ const setK = (o, k, v) => {
  * Generic list + side-panel editor for simple collections.
  * fields: [{ key, label, type, options, full, hint, required }]
  */
-function Collection({ endpoint, fields, columns, blank, intro, singular, publishKey = 'published', note, viewPath, refresh = 0, extra = null }) {
+function Collection({ endpoint, fields, columns, blank, intro, singular, publishKey = 'published', note, viewPath, refresh = 0, extra = null, listFilter = null }) {
   const toast = useToast();
   const { reload } = useSite();
   const [items, setItems] = useState(null);
   const [edit, setEdit] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const load = () => api(`${endpoint}/admin/all`, { auth: true }).then(setItems).catch((e) => toast(e.message, 'err'));
+  const load = () => api(`${endpoint}/admin/all`, { auth: true }).then((rows) => setItems(listFilter ? rows.filter(listFilter) : rows)).catch((e) => toast(e.message, 'err'));
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -257,8 +257,9 @@ export const Posts = () => (
     endpoint="/posts"
     singular="Article"
     viewPath={(p) => `/blog/${p.slug}`}
-    intro="Educational articles about green audits, hygiene rating, accreditation and safety. Published articles appear on /blog and in sitemap.xml."
-    blank={{ title: '', slug: '', category: 'Green Audits', subtitle: '', excerpt: '', content: '', coverImage: '', author: 'Aspira Certifications Team', serviceSlug: '', publishedAt: null, status: 'draft', seo: { title: '', description: '' } }}
+    listFilter={(p) => p.section !== 'insights'}
+    intro="Educational articles about green audits, hygiene rating, accreditation and safety. Published articles appear on /blog and in sitemap.xml. In-depth guides are managed under Insights articles."
+    blank={{ section: 'blog', title: '', slug: '', category: 'Green Audits', subtitle: '', excerpt: '', content: '', coverImage: '', author: 'Aspira Certifications Team', serviceSlug: '', publishedAt: null, status: 'draft', seo: { title: '', description: '' } }}
     fields={[
       { key: 'title', label: 'Title *', required: true, full: true },
       { key: 'slug', label: 'URL slug', hint: 'Leave empty to create from the title – /blog/your-slug' },
@@ -277,6 +278,40 @@ export const Posts = () => (
     columns={[
       { label: 'Article', render: (p) => <><b>{p.title}</b><div className="muted">/blog/{p.slug}</div></> },
       { label: 'Category', render: (p) => p.category },
+      { label: 'Published', render: (p) => d10(p.publishedAt) },
+      { label: 'Status', render: stat },
+    ]}
+  />
+);
+
+export const InsightsAdmin = () => (
+  <Collection
+    endpoint="/posts"
+    singular="Guide"
+    viewPath={(p) => `/insights/${p.slug}`}
+    listFilter={(p) => p.section === 'insights'}
+    intro="In-depth guides shown on Insights & guides and at /insights/your-slug. Readers see the part above the [[gate]] line, then give their email to read the rest – each reader is added to All enquiries. The full text stays in the page for Google and AI search."
+    blank={{ section: 'insights', gate: true, title: '', slug: '', series: '', category: 'Green Audits', subtitle: '', excerpt: '', content: '', coverImage: '', author: 'The Aspira team', serviceSlug: '', publishedAt: null, status: 'draft', tags: [], seo: { title: '', description: '' } }}
+    fields={[
+      { key: 'title', label: 'Title *', required: true, full: true, hint: 'Phrase it the way people search, e.g. “What Is a Green Audit? A Complete Guide for Colleges and Universities”.' },
+      { key: 'slug', label: 'URL slug', hint: 'Short and keyword-rich, e.g. what-is-a-green-audit – /insights/your-slug' },
+      { key: 'series', label: 'Series label (optional)', hint: 'Small line above the title, e.g. Green audit guide · Part 1 of 2' },
+      { key: 'category', label: 'Category', type: 'select', options: ['Green Audits', 'Hygiene Rating', 'Safety Audits', 'Energy & Water', 'ESG & Sustainability', 'Accreditation'] },
+      { key: 'author', label: 'Byline', hint: 'Shown as “By …”, e.g. The Aspira team' },
+      { key: 'publishedAt', label: 'Publish date', type: 'date' },
+      { key: 'serviceSlug', label: 'Related service (adds an enquiry button after the guide)', type: 'select', options: SERVICE_OPTS },
+      { key: 'status', label: 'Status', type: 'select', options: ['draft', 'published'] },
+      { key: 'gate', label: 'Ask for an email to read past the [[gate]] line', type: 'toggle', hint: 'Switch off to show the whole guide to everyone.' },
+      { key: 'subtitle', label: 'Subtitle (optional, under the title)', full: true },
+      { key: 'excerpt', label: 'Summary (shown on the guide card)', type: 'area', rows: 2, full: true },
+      { key: 'content', label: 'Guide content', type: 'area', rows: 22, full: true, hint: 'Put [[gate]] on its own line where the free preview should end (after the first section works well). Formatting: ## Heading, ### Sub-heading, - bullet, 1. numbered, **bold**, *italic*, [link](https://…). Callout box: a line starting with > **Quick answer:** text. Table: | Col 1 | Col 2 | with a |---|---| line under the header. A “## Frequently asked questions” section with ### questions is also sent to Google as FAQ data.' },
+      { key: 'coverImage', label: 'Cover image', type: 'image' },
+      { key: 'seo.title', label: 'SEO title (under 60 characters)', full: true },
+      { key: 'seo.description', label: 'Meta description (under 160 characters)', type: 'area', rows: 2, full: true },
+    ]}
+    columns={[
+      { label: 'Guide', render: (p) => <><b>{p.title}</b><div className="muted">/insights/{p.slug}{p.readMinutes ? ` · ${p.readMinutes} min read` : ''}</div></> },
+      { label: 'Email gate', render: (p) => (p.gate === false ? 'Off' : String(p.content || '').includes('[[gate]]') ? 'On' : 'On – add [[gate]]') },
       { label: 'Published', render: (p) => d10(p.publishedAt) },
       { label: 'Status', render: stat },
     ]}
