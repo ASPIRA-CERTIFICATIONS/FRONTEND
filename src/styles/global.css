@@ -3364,3 +3364,7 @@ img[src*="/gallery/aspira-05"].mg-about__photo { object-position: 50% 85%; }
 .ins-card__more { margin-top: auto; padding-top: .4rem; display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--blue, #2247d6); text-decoration: none; }
 /* pre-rendered HTML (before the app loads, and what crawlers read) */
 .prerender { width: min(740px, 100% - 2.5rem); margin: 2rem auto; font-family: system-ui, sans-serif; }
+
+/* v68: Services mega menu – anchored near the Services button (centring it pushed it off the left edge on laptop screens) */
+.mega:not(.mega--sm) { left: -7.5rem; transform: translate(0, 8px); width: min(880px, calc(100vw - 2.5rem)); }
+.nav__item:hover .mega:not(.mega--sm), .nav__item:focus-within .mega:not(.mega--sm), .mega.open:not(.mega--sm) { transform: translate(0, 0); }

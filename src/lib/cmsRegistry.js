@@ -90,7 +90,7 @@ export const CMS_PAGES = [
       head('testimonials', 'Client testimonials', 'Client testimonials', 'What our clients say', 'Organisations we have audited share their experience of working with Aspira.', { fields: ['buttons'], defaults: { buttons: [{ label: 'Read all testimonials', href: '/testimonials' }] } }),
       head('founder', 'From our founder', 'From our founder', '“The places where we live, learn and eat should be cleaner, greener and safer. We exist to make sure they are.”', 'Karthiga S\nFounder & Managing Director', {
         fields: ['image', 'imageAlt', 'buttons'],
-        defaults: { image: '/founder/karthiga-s.webp', imageAlt: 'Karthiga S, Founder & Managing Director of Aspira Certifications', buttons: [{ label: 'Read her story', href: 'https://karthiga-s1.netlify.app/' }] },
+        defaults: { image: '/founder/karthiga-s.webp', imageAlt: 'Karthiga S, Founder & Managing Director of Aspira Certifications', buttons: [{ label: 'Read her story', href: '/founder/' }] },
         note: 'Shown after the client testimonials. Heading = the quote. Intro: first line = name, second line = title. The button opens the founder page.',
       }),
       head('insights', 'Insights (latest articles)', 'Insights', 'Guides from our auditors', '', { note: 'Shown when blog posts are published.' }),

@@ -453,8 +453,8 @@ export default function Home() {
                 <blockquote className="fq__quote">{rich(fd.heading)}</blockquote>
                 {fname && <p className="fq__name">{fname}</p>}
                 {frole.length > 0 && <p className="fq__role">{frole.join(' · ')}</p>}
-                {btn && (/^https?:/.test(btn.href)
-                  ? <a href={btn.href} target="_blank" rel="noopener" className="fq__link">{btn.label} <span aria-hidden="true">→</span></a>
+                {btn && (/^(https?:|\/founder)/.test(btn.href)
+                  ? <a href={btn.href} {...(/^https?:/.test(btn.href) ? { target: '_blank', rel: 'noopener' } : {})} className="fq__link">{btn.label} <span aria-hidden="true">→</span></a>
                   : <Link to={btn.href} className="fq__link">{btn.label} <span aria-hidden="true">→</span></Link>)}
               </Reveal>
             </div>

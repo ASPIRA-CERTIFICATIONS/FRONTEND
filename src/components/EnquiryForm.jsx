@@ -31,6 +31,7 @@ const EMPTY = { name: '', organization: '', segment: '', phone: '', email: '', l
 // Placeholders, button and notes as written in the client's content doc
 const PH = { name: 'e.g. Priya Raman', organization: 'College, restaurant or company name', phone: '98XXX XXXXX', email: 'you@organisation.com', location: 'e.g. Chennai', message: "Campus size, number of outlets or sites, and any deadline you're working to" };
 const DEFAULT_SUCCESS = 'Thank you. Our team will contact you shortly to discuss your audit.';
+const COMPLAINT_SUCCESS = 'Thank you. Your complaint or appeal has been recorded and will be acknowledged and handled as per our complaints and appeals procedure.';
 const PRIVACY = 'We use your details only to respond to your enquiry. No spam, ever.';
 
 /** Indian mobile: 10 digits starting 6-9, optional +91 / 91 / 0 prefix */
@@ -145,18 +146,18 @@ export default function EnquiryForm({
       <div className="form-card">
         <div className="success-card" role="status">
           <span className="tick-lg"><Check size={30} strokeWidth={2.5} /></span>
-          <h3>{status.duplicate ? 'We already have your enquiry' : 'Enquiry received'}</h3>
+          <h3>{status.duplicate ? (type === 'complaint' ? 'We already have your submission' : 'We already have your enquiry') : (type === 'complaint' ? 'Submission received' : 'Enquiry received')}</h3>
           <p>
-            {status.duplicate ? 'You submitted this a few minutes ago, so we haven’t created a duplicate. ' : `${cfg?.success || DEFAULT_SUCCESS} `}
+            {status.duplicate ? 'You submitted this a few minutes ago, so we haven’t created a duplicate. ' : `${cfg?.success || (type === 'complaint' ? COMPLAINT_SUCCESS : DEFAULT_SUCCESS)} `}
             Your reference number is <code>{status.reference}</code>.
           </p>
           <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
             {wa && (
-              <a className="btn btn--sm btn--wa" href={waLink(wa, `Hello Aspira, my enquiry reference is ${status.reference}.`)} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn--sm btn--wa" href={waLink(wa, `Hello Aspira, my ${type === 'complaint' ? 'complaint' : 'enquiry'} reference is ${status.reference}.`)} target="_blank" rel="noopener noreferrer">
                 <MessageCircle size={15} /> Continue on WhatsApp
               </a>
             )}
-            <button className="btn btn--ghost btn--sm" onClick={() => setStatus({ state: 'idle' })}>Send another enquiry</button>
+            <button className="btn btn--ghost btn--sm" onClick={() => setStatus({ state: 'idle' })}>{type === 'complaint' ? 'Submit another' : 'Send another enquiry'}</button>
           </div>
         </div>
       </div>

@@ -1,7 +1,25 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|brand/|accreditation/).*)",
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "founder.aspiracertifications.com"
+        }
+      ],
+      "destination": "/founder/index.html"
+    },
+    {
+      "source": "/founder",
+      "destination": "/founder/index.html"
+    },
+    {
+      "source": "/founder/",
+      "destination": "/founder/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/|brand/|accreditation/|founder/).*)",
       "destination": "/index.html"
     }
   ],

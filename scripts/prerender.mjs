@@ -51,7 +51,9 @@ async function loadData() {
       getJson(`${API}/api/services`).catch(() => local.services),
       getJson(`${API}/api/policies`).catch(() => local.policies),
     ]);
-    const list = [...(Array.isArray(guides) ? guides : []), ...(Array.isArray(blog) ? blog : [])];
+    // de-duplicate by slug (an older API ignores ?section= and returns every post twice)
+    const seen = new Set();
+    const list = [...(Array.isArray(guides) ? guides : []), ...(Array.isArray(blog) ? blog : [])].filter((p) => p?.slug && !seen.has(p.slug) && seen.add(p.slug));
     const posts = [];
     for (const p of list) {
       try { posts.push(await getJson(`${API}/api/posts/${encodeURIComponent(p.slug)}`)); } catch { /* skip one bad article */ }
@@ -168,7 +170,14 @@ const STATIC = [['/', '1.0'], ['/about', '0.8'], ['/services', '0.9'], ['/accred
   }
   const svc = services.filter((s) => s.slug && s.status !== 'draft').map((s) => [`/services/${s.slug}`, '0.9', s.updatedAt]);
   const pol = policies.filter((x) => x.slug && x.published !== false).map((x) => [`/policies/${x.slug}`, '0.4', x.updatedAt]);
-  fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap([...STATIC, ...svc, ...done, ...pol]));
+  // Founder page (public/founder/index.html, also served on founder.aspiracertifications.com)
+  const founderFile = path.join(DIST, 'founder', 'index.html');
+  const founder = fs.existsSync(founderFile) ? [['/founder/', '0.6']] : [];
+  if (founder.length) {
+    const fh = fs.readFileSync(founderFile, 'utf8');
+    if (!fh.includes('rel="canonical"')) fs.writeFileSync(founderFile, fh.replace('</title>', `</title>\n<link rel="canonical" href="${SITE}/founder/">`));
+  }
+  fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap([...STATIC, ...founder, ...svc, ...done, ...pol]));
   if (!fs.existsSync(path.join(DIST, 'robots.txt'))) {
     fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
   }
